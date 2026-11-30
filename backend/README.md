@@ -1,6 +1,6 @@
 # Clareia API
 
-API em FastAPI com SQLite, autenticação JWT e correção de respostas com IA (Groq). Instruções de instalação e deploy no [README principal](../README.md).
+API em FastAPI com SQLModel (PostgreSQL no Neon em produção, SQLite no desenvolvimento local), autenticação JWT e correção de respostas com IA (Groq). Instruções de instalação e deploy no [README principal](../README.md).
 
 ```bash
 uvicorn app.main:app --reload
