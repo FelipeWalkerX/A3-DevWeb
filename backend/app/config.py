@@ -24,3 +24,6 @@ REFRESH_TOKEN_DAYS = int(os.getenv("REFRESH_TOKEN_DAYS", "7"))         #Token lo
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "professor")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "clareia123")
 ADMIN_NAME = os.getenv("ADMIN_NAME", "Professor(a)")
+
+#Banco de dados: em producao vem do Neon (PostgreSQL). Sem a variavel, usa um SQLite local
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///data/clareia.sqlite3")

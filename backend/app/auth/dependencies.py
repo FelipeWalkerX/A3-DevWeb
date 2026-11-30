@@ -3,7 +3,8 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.auth.security import decode_token
-from app.database import connect, find_user
+from sqlmodel import Session
+from app.database import engine, find_user
 
 #Le o header "Authorization: Bearer <token>". Tambem faz aparecer o botao Authorize no /docs
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -29,8 +30,8 @@ def get_current_user(
     except jwt.InvalidTokenError:
         raise _unauthorized("Token de acesso inválido.")
 
-    with connect() as connection:
-        user = find_user(connection, username)
+    with Session(engine) as session:
+        user = find_user(session, username)
     if user is None:
         raise _unauthorized("Usuário do token não existe mais.")
     return user

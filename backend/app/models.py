@@ -1,5 +1,5 @@
 from typing import Literal
-
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
@@ -46,7 +46,7 @@ class QuestionInput(APIModel):
 
 class QuestionOut(QuestionInput):
     id: str
-    created_at: str
+    created_at: datetime
 
 
 class ResponseInput(APIModel):
@@ -75,7 +75,7 @@ class ResponseOut(APIModel):
     nota_sugerida: float
     comentario_ia: str
     status: Literal["pendente", "revisada"]
-    created_at: str
+    created_at: datetime
 
 
 class ResponseStatusUpdate(APIModel):

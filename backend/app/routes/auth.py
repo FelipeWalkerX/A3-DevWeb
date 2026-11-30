@@ -9,7 +9,7 @@ from app.auth.security import (
     verify_password,
 )
 from app.config import ACCESS_TOKEN_MINUTES
-from app.database import connect, find_user
+from app.database import SessionDep, find_user
 from app.models import LoginInput, RefreshInput, TokenOut, UserOut
 
 router = APIRouter(prefix="/api/auth", tags=["Autenticação"])
@@ -20,9 +20,8 @@ def _public_user(user: dict) -> dict:
 
 
 @router.post("/login", response_model=TokenOut)
-def login(payload: LoginInput) -> dict:
-    with connect() as connection:
-        user = find_user(connection, payload.username.strip())
+def login(payload: LoginInput, session: SessionDep) -> dict:
+    user = find_user(session, payload.username.strip())
     #Mesma mensagem para usuario e senha errados, para nao revelar quais usuarios existem
     if user is None or not verify_password(payload.password, user["password_hash"]):
         raise HTTPException(
@@ -38,7 +37,7 @@ def login(payload: LoginInput) -> dict:
 
 
 @router.post("/refresh", response_model=TokenOut)
-def refresh(payload: RefreshInput) -> dict:
+def refresh(payload: RefreshInput, session: SessionDep) -> dict:
     #Recebe o refresh token (valido por 7 dias) e devolve um novo access token
     try:
         username = decode_token(payload.refresh_token, "refresh")
@@ -47,8 +46,7 @@ def refresh(payload: RefreshInput) -> dict:
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Refresh token inválido.")
 
-    with connect() as connection:
-        user = find_user(connection, username)
+    user = find_user(session, username)
     if user is None:
         raise HTTPException(status_code=401, detail="Usuário não encontrado.")
     return {
